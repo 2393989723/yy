@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘礼物</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: '微软雅黑', sans-serif; }
+        body { background: #000; overflow: hidden; }
+        .popup { position: absolute; background: #000; border: none; border-radius: 8px; padding: 15px; text-align: center; z-index: 1000; transition: opacity 0.3s ease; }
+        .popup-text { color: white; font-size: 18px; font-weight: bold; }
+        .start-window, .creator-window {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #000; padding: 40px; border-radius: 12px; text-align: center;
+            z-index: 9999;
+        }
+        .start-title, .creator-text { color: gold; font-weight: bold; margin-bottom: 30px; }
+        .start-title { font-size: 24px; }
+        .creator-text { font-size: 36px; }
+        .start-btn {
+            padding: 12px 30px; font-size: 18px; background: gold; color: #000;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .start-btn:hover { background: #ffd700cc; }
+        #musicPlayer { border: none; width: 0; height: 0; opacity: 0; }
+    </style>
+</head>
+<body>
+    <div class="start-window" id="startWindow">
+        <div class="start-title">你收到一份神秘礼物</div>
+        <button class="start-btn" onclick="startProcess()">确定</button>
+    </div>
+
+    <div class="creator-window" id="creatorWindow" style="display: none;">
+        <div class="creator-text">吴江波制作</div>
+    </div>
+
+    <iframe id="musicPlayer" 
+        src="https://music.163.com/outchain/player?type=2&id=2151320466&auto=1&loop=1&height=66">
+    </iframe>
+
+    <script>
+        let popupCount = 0;
+        const tips = [
+            "多喝水哦~", "保持微笑呀", "元气满满每一天", "记得吃水果",
+            "保持好心情", "好好爱自己", "我想你了", "梦想成真",
+            "期待见面", "金榜题名", "顺顺利利", "早点休息",
+            "烦恼全消失", "别熬夜", "今天开心吗", "天冷多穿衣"
+        ];
+        const colors = [
+            '#FFF', '#FFC0CB', '#87CEEB', '#90EE90', '#E6E6FA',
+            '#FFFFE0', '#DDA0DD', '#FF7F50', '#FFE4B5', '#7FFFD4',
+            '#FFD700', '#ADD8E6', '#FFA07A', '#98FB98', '#EE82EE'
+        ];
+
+        function startProcess() {
+            document.getElementById('startWindow').style.display = 'none';
+            const creatorWindow = document.getElementById('creatorWindow');
+            creatorWindow.style.display = 'block';
+            
+            setTimeout(() => {
+                creatorWindow.style.display = 'none';
+                const player = document.getElementById('musicPlayer');
+                player.style.display = 'block';
+                // 主动触发播放（解决浏览器自动播放限制）
+                player.contentWindow.postMessage('play', '*');
+                createInitialPopups();
+                setInterval(() => {
+                    for (let i = 0; i < 2; i++) {
+                        setTimeout(createPopup, i * 100);
+                    }
+                }, 800);
+            }, 1000);
+        }
+
+        function createPopup() {
+            popupCount++;
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+            popup.style.opacity = '0';
+
+            const width = Math.floor(Math.random() * 100) + 150;
+            const height = Math.floor(Math.random() * 40) + 60;
+            const x = Math.floor(Math.random() * (window.innerWidth - width));
+            const y = Math.floor(Math.random() * (window.innerHeight - height));
+
+            popup.style.width = `${width}px`;
+            popup.style.height = `${height}px`;
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            popup.innerHTML = `<div class="popup-text" style="color: ${color}">${tip}</div>`;
+
+            document.body.appendChild(popup);
+            setTimeout(() => { popup.style.opacity = '1'; }, 10);
+        }
+
+        function createInitialPopups() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(createPopup, i * 200);
+            }
+        }
+
+        // 监听播放器消息，确保播放
+        window.addEventListener('message', (e) => {
+            if (e.data === 'canplay') {
+                document.getElementById('musicPlayer').contentWindow.postMessage('play', '*');
+            }
+        });
+    </script>
+</body>
+</html>
